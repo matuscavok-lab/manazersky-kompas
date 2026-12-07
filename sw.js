@@ -1,7 +1,7 @@
 // ============================================================================
-// Manažérsky Kompas v0.9 – Service Worker (Krok V09-5: Cache-First Zero-CDN Offline PWA)
+// Manažérsky Kompas v0.9.5 – Service Worker (Zero-CDN Offline PWA)
 // ============================================================================
-const CACHE_VERSION = 'v0.9-build-1795522938';
+const CACHE_VERSION = 'v0.9.5-build-1796673168';
 const CACHE_NAME = `manazersky-kompas-${CACHE_VERSION}-cache`;
 
 // Hlavné súbory aplikácie (Zero-CDN bundle obsahuje HTML, štýly, skripty a SVG ikony)
@@ -17,7 +17,6 @@ const OPTIONAL_ASSETS = [
   './src/sw.js',
   './src/template.html',
   './vendor/tailwind.min.css',
-  './vendor/tailwindcss.js',
   './vendor/react.production.min.js',
   './vendor/react-dom.production.min.js',
   './vendor/lucide-react.min.js',

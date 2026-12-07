@@ -4,6 +4,43 @@ export const LICENSE_STORE_NAME = "kompas-license-db";
 export const LICENSE_BLOB_KEY = "license-db-v1";
 export const USERS_STORE_NAME = "kompas-users-db";
 export const USERS_BLOB_KEY = "users-db-v1";
+export const PROJECTS_STORE_NAME = "kompas-user-projects";
+export const AI_USAGE_STORE_NAME = "kompas-ai-usage";
+
+export function getUserProjectsBlobKey(userId) {
+  const safeId = String(userId || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, "_");
+  return safeId ? `user-projects-v1--${safeId}` : "";
+}
+
+export function getAiUsageBlobKey(userId) {
+  const safeId = String(userId || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, "_");
+  return safeId ? `ai-usage-v1--${safeId}` : "";
+}
+
+export function getMaxProjectsForTier(tier) {
+  const rawTier = String(tier || "").trim().toLowerCase();
+  if (rawTier === "lite") return 1;
+  const cleanTier = normalizeTier(rawTier);
+  if (cleanTier === "enterprise_pro") return Infinity;
+  if (cleanTier === "edu_pro") return 5;
+  return 2;
+}
+
+export function getAiDailyLimitForTier(tier) {
+  const rawTier = String(tier || "").trim().toLowerCase();
+  if (rawTier === "lite" || !rawTier) return 0;
+  const cleanTier = normalizeTier(rawTier);
+  if (cleanTier === "enterprise_pro") return Infinity;
+  if (cleanTier === "edu_pro") return 30;
+  if (cleanTier === "free") return 3;
+  return 0;
+}
 
 const LICENSE_SEED_BASELINE_ISO = "2026-01-01T00:00:00.000Z";
 const USERS_SEED_BASELINE_ISO = "2026-01-15T09:00:00.000Z";
@@ -185,12 +222,21 @@ function normalizeOriginString(val) {
   return String(val || "").trim().replace(/\/+$/, "");
 }
 
-function isOriginAllowed(reqOrigin, requestUrl, allowAdminOrigin) {
+function isOriginAllowed(reqOrigin, requestUrl, allowAdminOrigin, allowAppOrigin = true) {
   if (!reqOrigin) return false;
-  if (allowAdminOrigin && reqOrigin === "null") {
+  if ((allowAdminOrigin || allowAppOrigin) && reqOrigin === "null") {
     return true;
   }
 
+  const rawTrimmedLower = String(reqOrigin || "").trim().toLowerCase();
+  if (
+    allowAppOrigin &&
+    (rawTrimmedLower === "file://" ||
+      rawTrimmedLower === "file:" ||
+      rawTrimmedLower.startsWith("file://"))
+  ) {
+    return true;
+  }
   const cleanReqOrigin = normalizeOriginString(reqOrigin);
   try {
     const sameOrigin = normalizeOriginString(new URL(requestUrl).origin);
@@ -216,9 +262,9 @@ function isOriginAllowed(reqOrigin, requestUrl, allowAdminOrigin) {
   return extraOrigins.includes(cleanReqOrigin);
 }
 
-export function buildCorsHeaders(request, { allowAdminOrigin = false } = {}) {
+export function buildCorsHeaders(request, { allowAdminOrigin = false, allowAppOrigin = true } = {}) {
   const reqOrigin = request.headers.get("origin") || "";
-  const allowed = isOriginAllowed(reqOrigin, request.url, allowAdminOrigin);
+  const allowed = isOriginAllowed(reqOrigin, request.url, allowAdminOrigin, allowAppOrigin);
   const headers = {
     "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
     "Access-Control-Allow-Headers": allowAdminOrigin
@@ -227,7 +273,14 @@ export function buildCorsHeaders(request, { allowAdminOrigin = false } = {}) {
     Vary: "Origin",
   };
   if (allowed) {
-    headers["Access-Control-Allow-Origin"] = reqOrigin === "null" ? "null" : normalizeOriginString(reqOrigin);
+    const cleanReqOrigin = normalizeOriginString(reqOrigin);
+    const rawTrimmed = String(reqOrigin || "").trim();
+    headers["Access-Control-Allow-Origin"] =
+      reqOrigin === "null"
+        ? "null"
+        : rawTrimmed.toLowerCase().startsWith("file:")
+          ? rawTrimmed
+          : cleanReqOrigin;
   }
   return headers;
 }

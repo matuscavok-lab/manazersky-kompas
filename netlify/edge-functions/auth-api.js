@@ -2,12 +2,14 @@ import { getStore } from "https://esm.sh/@netlify/blobs@8.1.0";
 import {
   ACCOUNT_LABELS,
   LICENSE_STORE_NAME,
+  PROJECTS_STORE_NAME,
   USERS_BLOB_KEY,
   USERS_STORE_NAME,
   buildCorsHeaders,
   createSessionToken,
   extractBearerToken,
   getEnv,
+  getUserProjectsBlobKey,
   hashPasswordPbkdf2,
   jsonResponse,
   normalizeAccountType,
@@ -705,6 +707,28 @@ export default async function handler(request) {
         nowIso,
       );
       await usersStore.setJSON(USERS_BLOB_KEY, nextUsersDb);
+
+      try {
+        const projectsBlobKey = getUserProjectsBlobKey(currentUser.id);
+        if (projectsBlobKey) {
+          const projectsStore = getStore(PROJECTS_STORE_NAME);
+          if (typeof projectsStore.delete === "function") {
+            await projectsStore.delete(projectsBlobKey);
+          } else {
+            await projectsStore.setJSON(projectsBlobKey, {
+              version: 1,
+              userId: currentUser.id,
+              email: currentUser.email,
+              deletedAt: nowIso,
+              updatedAt: nowIso,
+              deletedProjectIds: [],
+              projects: [],
+            });
+          }
+        }
+      } catch {
+        // Ak store alebo záznam projektov neexistoval, pokračujeme
+      }
 
       return jsonResponse(
         {

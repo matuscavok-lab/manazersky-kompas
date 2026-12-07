@@ -1,9 +1,9 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
-# Netlify konfigurácia pre Manažérsky Kompas v0.9 (SPA fallback + PWA + Zabezpečené Edge API)
+# Netlify konfigurácia pre Manažérsky Kompas v0.9.5 (SPA fallback + PWA + Zabezpečené Edge API)
 
 [build]
   command = "rm -rf dist/generator-klucov* dist/GeneratorKlucov* dist/databaza-klucov* dist/databaza-uzivatelov* generator-klucov* GeneratorKlucov* databaza-klucov* databaza-uzivatelov* netlify/edge-functions/license-db.js netlify/edge-functions/users-db.js && echo 'Prebuilt static dist ready (sanitized)'"
-  publish = "dist"
+  publish = "."
 
 [[edge_functions]]
   function = "auth-api"
@@ -20,6 +20,14 @@
 [[edge_functions]]
   function = "payment-webhook"
   path = "/api/payment-webhook"
+
+[[edge_functions]]
+  function = "projects-sync"
+  path = "/api/projects-sync"
+
+[[edge_functions]]
+  function = "ai-advisor"
+  path = "/api/ai-advisor"
 
 [[headers]]
   for = "/*"
