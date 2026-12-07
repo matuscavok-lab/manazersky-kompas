@@ -2,8 +2,8 @@
 # Netlify konfigurácia pre Manažérsky Kompas v0.9.5 (SPA fallback + PWA + Zabezpečené Edge API)
 
 [build]
-  command = "rm -rf dist/generator-klucov* dist/GeneratorKlucov* dist/databaza-klucov* dist/databaza-uzivatelov* generator-klucov* GeneratorKlucov* databaza-klucov* databaza-uzivatelov* netlify/edge-functions/license-db.js netlify/edge-functions/users-db.js && echo 'Prebuilt static dist ready (sanitized)'"
-  publish = "."
+  command = "rm -rf dist && mkdir -p dist && for f in index.html sw.js manifest.json vercel.json .nojekyll favicon.svg icon-192.svg icon-512.svg icon.ico icon.png downloads; do [ -e \"$f\" ] && cp -r \"$f\" dist/; done && rm -rf dist/generator-klucov* dist/GeneratorKlucov* dist/databaza-klucov* dist/databaza-uzivatelov* && echo 'Prebuilt static dist ready (sanitized v0.9.5)'"
+  publish = "dist"
 
 [[edge_functions]]
   function = "auth-api"

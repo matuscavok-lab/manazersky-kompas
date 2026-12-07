@@ -1,7 +1,7 @@
 // ============================================================================
 // Manažérsky Kompas v0.9.5 – Service Worker (Zero-CDN Offline PWA)
 // ============================================================================
-const CACHE_VERSION = 'v0.9.5-build-1796673168';
+const CACHE_VERSION = 'v0.9.5-build-1796673673';
 const CACHE_NAME = `manazersky-kompas-${CACHE_VERSION}-cache`;
 
 // Hlavné súbory aplikácie (Zero-CDN bundle obsahuje HTML, štýly, skripty a SVG ikony)
